@@ -1,0 +1,35 @@
+# Nerdhome Breeze voor Haier (SmartAir2) - shared ESPHome package (board: multi-c6, port J3)
+# Older Haier units that belong to the SmartAir2 app. Newer units (hOn app) use breeze-haier.yaml.
+# Uses ESPHome's own haier component. UART 9600 8N1.
+
+substitutions:
+  variant: haier-smartair2
+
+packages:
+  basis: !include gedeeld/multi-basis.yaml
+
+uart:
+  id: airco_uart
+  tx_pin: GPIO19
+  rx_pin: GPIO20
+  baud_rate: 9600
+  data_bits: 8
+  parity: NONE
+  stop_bits: 1
+
+climate:
+  - platform: haier
+    name: None                # entity gets the friendly_name of the device
+    id: airco
+    uart_id: airco_uart
+    protocol: smartair2
+    # alternative_swing_control: true   # try this when swing does not respond
+    supported_presets: [AWAY, BOOST, COMFORT]
+
+switch:
+  - platform: haier
+    haier_id: airco
+    display:
+      name: Display
+    health_mode:
+      name: Gezondheidsmodus

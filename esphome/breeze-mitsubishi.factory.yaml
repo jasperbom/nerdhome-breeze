@@ -1,0 +1,6 @@
+# Nerdhome Breeze voor Mitsubishi Electric - factory firmware, built by GitHub Actions and published on GitHub Pages.
+# The contents are in breeze-mitsubishi.yaml; what only the factory firmware has is in gedeeld/fabriek.yaml.
+
+packages:
+  airco: !include breeze-mitsubishi.yaml
+  fabriek: !include gedeeld/fabriek.yaml

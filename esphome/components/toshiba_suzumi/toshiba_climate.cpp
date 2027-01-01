@@ -9,6 +9,9 @@
 namespace esphome {
 namespace toshiba_suzumi {
 
+// Nerdhome: longest message that is dumped as hex in the log (unit info is 114 bytes); longer ones are cut off.
+static constexpr size_t LOG_HEX_MAX_BYTES = 128;
+
 using namespace esphome::climate;
 
 static const int RECEIVE_TIMEOUT = 200;
@@ -45,7 +48,8 @@ ToshibaClimateUart::ToshibaClimateUart() {
  */
 void ToshibaClimateUart::send_to_uart(ToshibaCommand command) {
   this->last_command_timestamp_ = millis();
-  ESP_LOGV(TAG, "Sending: [%s]", format_hex_pretty(command.payload).c_str());
+  [[maybe_unused]] char hex_buf[format_hex_pretty_size(LOG_HEX_MAX_BYTES)];
+  ESP_LOGV(TAG, "Sending: [%s]", format_hex_pretty_to(hex_buf, command.payload));
   this->write_array(command.payload);
 }
 
@@ -108,14 +112,15 @@ bool ToshibaClimateUart::validate_message_() {
   uint8_t rx_checksum = new_byte;
   uint8_t calc_checksum = checksum(this->rx_message_, at);
 
+  [[maybe_unused]] char hex_buf[format_hex_pretty_size(LOG_HEX_MAX_BYTES)];
   if (rx_checksum != calc_checksum) {
     ESP_LOGW(TAG, "Received invalid message checksum %02X!=%02X DATA=[%s]", rx_checksum, calc_checksum,
-             format_hex_pretty(data, length).c_str());
+             format_hex_pretty_to(hex_buf, data, length));
     return false;
   }
 
   // valid message
-  ESP_LOGV(TAG, "Received: DATA=[%s]", format_hex_pretty(data, length).c_str());
+  ESP_LOGV(TAG, "Received: DATA=[%s]", format_hex_pretty_to(hex_buf, data, length));
   this->parseResponse(this->rx_message_);
 
   // return false to reset rx buffer
@@ -269,6 +274,7 @@ void ToshibaClimateUart::loop() {
 }
 
 void ToshibaClimateUart::parseResponse(std::vector<uint8_t> rawData) {
+  [[maybe_unused]] char hex_buf[format_hex_pretty_size(LOG_HEX_MAX_BYTES)];
   uint8_t length = rawData.size();
   ToshibaCommandType sensor;
   uint8_t value;
@@ -284,7 +290,7 @@ void ToshibaClimateUart::parseResponse(std::vector<uint8_t> rawData) {
           ESP_LOGD(TAG, "AC unit acknowledged time synchronization.");
           this->time_synced_ = true;
       }
-      ESP_LOGD(TAG, "Received message with length: %d and value %s", length, format_hex_pretty(rawData).c_str());
+      ESP_LOGD(TAG, "Received message with length: %d and value %s", length, format_hex_pretty_to(hex_buf, rawData));
       return;
     case 17:  // response to requestData with the actual value of sensor/setting
       sensor = static_cast<ToshibaCommandType>(rawData[14]);
@@ -312,7 +318,7 @@ void ToshibaClimateUart::parseResponse(std::vector<uint8_t> rawData) {
       return;
     default:
       ESP_LOGW(TAG, "Received unknown message with length: %d and value %s", length,
-               format_hex_pretty(rawData).c_str());
+               format_hex_pretty_to(hex_buf, rawData));
       return;
   }
   switch (sensor) {
@@ -389,14 +395,14 @@ void ToshibaClimateUart::parseResponse(std::vector<uint8_t> rawData) {
         this->swing_mode = climate::CLIMATE_SWING_OFF;
       } else {
         auto swingMode = IntToClimateSwingMode(swing);
-        ESP_LOGI(TAG, "Received swing mode: %s", climate_swing_mode_to_string(swingMode));
+        ESP_LOGI(TAG, "Received swing mode: %s", LOG_STR_ARG(climate_swing_mode_to_string(swingMode)));
         this->swing_mode = swingMode;
       }
       break;
     }
     case ToshibaCommandType::MODE: {
       auto mode = IntToClimateMode(static_cast<MODE>(value));
-      ESP_LOGI(TAG, "Received AC mode: %s", climate_mode_to_string(mode));
+      ESP_LOGI(TAG, "Received AC mode: %s", LOG_STR_ARG(climate_mode_to_string(mode)));
       if (this->power_state_ == STATE::ON && !this->self_clean_running_) {
         this->mode = mode;
       }
@@ -429,7 +435,7 @@ void ToshibaClimateUart::parseResponse(std::vector<uint8_t> rawData) {
     }
     case ToshibaCommandType::POWER_STATE: {
       auto climateState = static_cast<STATE>(value);
-      ESP_LOGI(TAG, "Received AC unit power state: %s", climate_state_to_string(climateState));
+      ESP_LOGI(TAG, "Received AC unit power state: %s", LOG_STR_ARG(climate_state_to_string(climateState)));
       if (climateState == STATE::OFF) {
         // AC unit was just powered off, set mode to OFF
         this->mode = climate::CLIMATE_MODE_OFF;
@@ -687,7 +693,7 @@ void ToshibaClimateUart::update() {
 void ToshibaClimateUart::control(const climate::ClimateCall &call) {
   if (call.get_mode().has_value()) {
     ClimateMode mode = *call.get_mode();
-    ESP_LOGD(TAG, "Setting mode to %s", climate_mode_to_string(mode));
+    ESP_LOGD(TAG, "Setting mode to %s", LOG_STR_ARG(climate_mode_to_string(mode)));
     if (mode != CLIMATE_MODE_OFF) {
       this->set_self_clean_running_(false);
     }
@@ -740,7 +746,7 @@ void ToshibaClimateUart::control(const climate::ClimateCall &call) {
 
   if (call.get_fan_mode().has_value()) {
     auto fan_mode = *call.get_fan_mode();
-    ESP_LOGD(TAG, "Setting fan mode to %s", climate_fan_mode_to_string(fan_mode));
+    ESP_LOGD(TAG, "Setting fan mode to %s", LOG_STR_ARG(climate_fan_mode_to_string(fan_mode)));
     this->set_fan_mode_(fan_mode);
     auto fan_value = ClimateFanModeToInt(fan_mode);
     if (fan_value.has_value()) {
@@ -761,7 +767,7 @@ void ToshibaClimateUart::control(const climate::ClimateCall &call) {
   if (call.get_swing_mode().has_value()) {
     auto swing_mode = *call.get_swing_mode();
     auto function_value = ClimateSwingModeToInt(swing_mode);
-    ESP_LOGD(TAG, "Setting swing mode to %s", climate_swing_mode_to_string(swing_mode));
+    ESP_LOGD(TAG, "Setting swing mode to %s", LOG_STR_ARG(climate_swing_mode_to_string(swing_mode)));
     this->swing_mode = swing_mode;
     this->sendCmd(ToshibaCommandType::SWING, static_cast<uint8_t>(function_value));
     this->publish_vertical_air_direction_(function_value);

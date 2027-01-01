@@ -1,0 +1,65 @@
+# Nerdhome Breeze voor Midea XYE - shared ESPHome package (board: multi-c6, port J1)
+# Midea-built units with X/Y/E (CCM) terminals: Midea, Carrier, Kaysun, Mr. Cool, ... RS485, 4800 8N1.
+# X = A, Y = B, E = GND. One Breeze per indoor unit. Units with a wifi-dongle port use breeze-midea.yaml.
+#
+# The indoor unit answers on the number of its address dial. Not 0? Set xye_adres (0x00-0x3F).
+
+substitutions:
+  variant: midea-xye
+  xye_adres: "0x00"
+
+packages:
+  basis: !include gedeeld/multi-basis.yaml
+
+external_components:
+  # Nerdhome-versie van HomeOps/ESPHome-Midea-XYE, geschikt gemaakt voor ESP-IDF.
+  # Zie esphome/components/midea_xye/NERDHOME.md voor herkomst en wijzigingen.
+  - source:
+      type: git
+      url: https://github.com/jasperbom/nerdhome-breeze
+      ref: main
+      path: esphome/components
+    components: [midea_xye]
+
+# flow_control_pin on the uart: the ESP32 runs in its RS485 half-duplex mode and releases the bus
+# right after the last stop bit.
+uart:
+  id: xye_bus
+  tx_pin: GPIO21
+  rx_pin: GPIO22
+  flow_control_pin: GPIO18
+  baud_rate: 4800
+  data_bits: 8
+  parity: NONE
+  stop_bits: 1
+
+climate:
+  - platform: midea_xye
+    name: None                # entity gets the friendly_name of the device
+    id: airco
+    uart_id: xye_bus
+    address: ${xye_adres}
+    auto_discover: false      # only safe when nothing else talks on this XYE bus
+    compressor_aware_action: true
+    supported_swing_modes:
+      - VERTICAL
+    outdoor_temperature:
+      name: Buitentemperatuur
+    temperature_2a:
+      name: Warmtewisselaar binnen
+      entity_category: diagnostic
+    temperature_3:
+      name: Warmtewisselaar buiten
+      entity_category: diagnostic
+    current:
+      name: Stroom
+      entity_category: diagnostic
+    defrost:
+      name: Ontdooien
+      entity_category: diagnostic
+    compressor_active:
+      name: Compressor
+      entity_category: diagnostic
+    error_flags:
+      name: Foutcode
+      entity_category: diagnostic

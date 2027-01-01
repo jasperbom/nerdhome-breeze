@@ -1,0 +1,13 @@
+# Nerdhome Breeze voor Samsung - factory firmware, built by GitHub Actions and published on GitHub Pages.
+#
+# Made for the most common case: one indoor unit on one outdoor unit, NASA protocol, with the
+# standard addresses 20.00.00 and 10.00.00 (breeze-samsung-standaard.yaml). Multisplit or an older
+# (Non-NASA) model? Flash this first, read the addresses in the log, then "Take control" and replace
+# the import by the list of units (samsung-voorbeeld.yaml).
+
+substitutions:
+  import_bestand: breeze-samsung-standaard
+
+packages:
+  airco: !include breeze-samsung-standaard.yaml
+  fabriek: !include gedeeld/fabriek.yaml

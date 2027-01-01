@@ -1,0 +1,91 @@
+# Nerdhome Breeze voor Haier (hOn) - shared ESPHome package (board: multi-c6, port J3)
+# Haier units that belong to the hOn app (newer models). Older units with the SmartAir2 app use
+# breeze-haier-smartair2.yaml. Uses ESPHome's own haier component. UART 9600 8N1.
+
+substitutions:
+  variant: haier
+
+packages:
+  basis: !include gedeeld/multi-basis.yaml
+
+uart:
+  id: airco_uart
+  tx_pin: GPIO19
+  rx_pin: GPIO20
+  baud_rate: 9600
+  data_bits: 8
+  parity: NONE
+  stop_bits: 1
+
+climate:
+  - platform: haier
+    name: None                # entity gets the friendly_name of the device
+    id: airco
+    uart_id: airco_uart
+    protocol: hon
+    wifi_signal: true         # shows the wifi strength on the display of the unit
+    hvac_action: true
+    supported_presets: [AWAY, BOOST, ECO, SLEEP]
+
+switch:
+  - platform: haier
+    haier_id: airco
+    display:
+      name: Display
+    beeper:
+      name: Piepjes
+    quiet_mode:
+      name: Stille modus
+    health_mode:
+      name: Gezondheidsmodus
+
+select:
+  - platform: haier
+    haier_id: airco
+    vertical_airflow:
+      name: Lamelstand verticaal
+    horizontal_airflow:
+      name: Lamelstand horizontaal
+
+button:
+  - platform: haier
+    haier_id: airco
+    self_cleaning:
+      name: Zelfreiniging starten
+
+# Only some models send these; what a unit does not send stays Unknown.
+sensor:
+  - platform: haier
+    haier_id: airco
+    outdoor_temperature:
+      name: Buitentemperatuur
+    humidity:
+      name: Luchtvochtigheid
+    power:
+      name: Vermogen
+    compressor_frequency:
+      name: Compressorfrequentie
+      entity_category: diagnostic
+
+binary_sensor:
+  - platform: haier
+    haier_id: airco
+    compressor_status:
+      name: Compressor
+      entity_category: diagnostic
+    defrost_status:
+      name: Ontdooien
+      entity_category: diagnostic
+    alarm_active:
+      name: Storing
+      entity_category: diagnostic
+
+text_sensor:
+  - platform: haier
+    haier_id: airco
+    cleaning_status:
+      name: Zelfreiniging
+      entity_category: diagnostic
+    active_alarms_text:
+      name: Storingsmelding
+      entity_category: diagnostic

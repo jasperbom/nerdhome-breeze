@@ -1,0 +1,40 @@
+# Nerdhome Breeze voor Mitsubishi Electric - shared ESPHome package (board: multi-c6, port J3)
+# Mitsubishi Electric indoor units with a CN105 connector. Not for Mitsubishi Heavy Industries.
+#
+# Uses ESPHome's own mitsubishi_cn105 component. UART 8E1, 2400 baud; some models use 9600:
+# set cn105_baud_rate in the local YAML when the unit does not answer.
+
+substitutions:
+  variant: mitsubishi
+  cn105_baud_rate: "2400"
+
+packages:
+  basis: !include gedeeld/multi-basis.yaml
+
+uart:
+  id: airco_uart
+  tx_pin: GPIO19
+  rx_pin: GPIO20
+  baud_rate: ${cn105_baud_rate}
+  data_bits: 8
+  parity: EVEN
+  stop_bits: 1
+
+mitsubishi_cn105:
+  id: cn105
+  uart_id: airco_uart
+
+climate:
+  - platform: mitsubishi_cn105
+    name: None                # entity gets the friendly_name of the device
+    id: airco
+    mitsubishi_cn105_id: cn105
+    supported_swing_modes: BOTH
+
+select:
+  - platform: mitsubishi_cn105
+    mitsubishi_cn105_id: cn105
+    vertical_vane_direction:
+      name: Lamelstand verticaal
+    horizontal_vane_direction:
+      name: Lamelstand horizontaal

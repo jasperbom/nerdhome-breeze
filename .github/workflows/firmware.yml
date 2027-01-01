@@ -44,7 +44,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/esphome
-          key: esphome-${{ runner.os }}-${{ hashFiles('esphome/breeze-*.yaml') }}
+          key: esphome-${{ runner.os }}-${{ hashFiles('esphome/breeze-*.yaml', 'esphome/samsung/*.yaml', 'esphome/gedeeld/*.yaml') }}
           restore-keys: esphome-${{ runner.os }}-
 
       - name: Compile and assemble site
@@ -53,7 +53,7 @@ jobs:
           V="${{ steps.v.outputs.version }}"
           SUMMARY="ESPHome $(esphome version | awk '{print $2}'), commit ${GITHUB_SHA::7}"
           URL="${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }}"
-          for variant in toshiba daikin; do
+          for variant in toshiba daikin samsung mitsubishi midea midea-xye haier haier-smartair2; do
             esphome -s project_version "$V" compile "esphome/breeze-$variant.factory.yaml"
             python3 esphome/make_site.py \
               --build-dir "esphome/.esphome/build/breeze-$variant" \

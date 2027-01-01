@@ -18,6 +18,7 @@ substitutions:
 esphome:
   name: ${name}
   friendly_name: ${friendly_name}
+  min_version: "2026.1.0"     # first version with format_hex_pretty_to
   project:
     name: nerdhome.breeze-toshiba
     version: ${project_version}

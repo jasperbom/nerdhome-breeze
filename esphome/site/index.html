@@ -66,6 +66,72 @@
     <div class="ver" data-manifest="firmware/daikin/manifest.json"></div>
   </div>
 
+  <div class="card">
+    <h2>Breeze voor Samsung</h2>
+    <p style="margin:0 0 14px">Voor Samsung-airco's met een F1/F2-bus. Eén Breeze per buitendeel. Deze firmware is voor één binnendeel met het NASA-protocol (nieuwere modellen); voor multisplit en oudere modellen voeg je de binnendelen daarna zelf toe.</p>
+    <esp-web-install-button manifest="firmware/samsung/manifest.json">
+      <button slot="activate">Samsung-firmware installeren</button>
+      <span slot="unsupported">Gebruik Chrome of Edge op een computer om te flashen.</span>
+      <span slot="not-allowed">Open deze pagina via https om te flashen.</span>
+    </esp-web-install-button>
+    <div class="ver" data-manifest="firmware/samsung/manifest.json"></div>
+  </div>
+
+  <div class="card">
+    <h2>Breeze voor Mitsubishi Electric</h2>
+    <p style="margin:0 0 14px">Voor binnenunits met een CN105-aansluiting. Alleen op de Breeze Multi. Niet voor Mitsubishi Heavy Industries.</p>
+    <esp-web-install-button manifest="firmware/mitsubishi/manifest.json">
+      <button slot="activate">Mitsubishi-firmware installeren</button>
+      <span slot="unsupported">Gebruik Chrome of Edge op een computer om te flashen.</span>
+      <span slot="not-allowed">Open deze pagina via https om te flashen.</span>
+    </esp-web-install-button>
+    <div class="ver" data-manifest="firmware/mitsubishi/manifest.json"></div>
+  </div>
+
+  <div class="card">
+    <h2>Breeze voor Midea (donglepoort)</h2>
+    <p style="margin:0 0 14px">Voor Midea, Comfee, Carrier en verwante merken met een poort voor een wifi-dongle. Alleen op de Breeze Multi.</p>
+    <esp-web-install-button manifest="firmware/midea/manifest.json">
+      <button slot="activate">Midea-firmware installeren</button>
+      <span slot="unsupported">Gebruik Chrome of Edge op een computer om te flashen.</span>
+      <span slot="not-allowed">Open deze pagina via https om te flashen.</span>
+    </esp-web-install-button>
+    <div class="ver" data-manifest="firmware/midea/manifest.json"></div>
+  </div>
+
+  <div class="card">
+    <h2>Breeze voor Midea (XYE)</h2>
+    <p style="margin:0 0 14px">Voor Midea, Carrier en verwante merken met X/Y/E-klemmen. Alleen op de Breeze Multi, poort J1.</p>
+    <esp-web-install-button manifest="firmware/midea-xye/manifest.json">
+      <button slot="activate">Midea XYE-firmware installeren</button>
+      <span slot="unsupported">Gebruik Chrome of Edge op een computer om te flashen.</span>
+      <span slot="not-allowed">Open deze pagina via https om te flashen.</span>
+    </esp-web-install-button>
+    <div class="ver" data-manifest="firmware/midea-xye/manifest.json"></div>
+  </div>
+
+  <div class="card">
+    <h2>Breeze voor Haier (hOn)</h2>
+    <p style="margin:0 0 14px">Voor nieuwere Haier-units die bij de hOn-app horen. Alleen op de Breeze Multi.</p>
+    <esp-web-install-button manifest="firmware/haier/manifest.json">
+      <button slot="activate">Haier hOn-firmware installeren</button>
+      <span slot="unsupported">Gebruik Chrome of Edge op een computer om te flashen.</span>
+      <span slot="not-allowed">Open deze pagina via https om te flashen.</span>
+    </esp-web-install-button>
+    <div class="ver" data-manifest="firmware/haier/manifest.json"></div>
+  </div>
+
+  <div class="card">
+    <h2>Breeze voor Haier (SmartAir2)</h2>
+    <p style="margin:0 0 14px">Voor oudere Haier-units die bij de SmartAir2-app horen. Alleen op de Breeze Multi.</p>
+    <esp-web-install-button manifest="firmware/haier-smartair2/manifest.json">
+      <button slot="activate">Haier SmartAir2-firmware installeren</button>
+      <span slot="unsupported">Gebruik Chrome of Edge op een computer om te flashen.</span>
+      <span slot="not-allowed">Open deze pagina via https om te flashen.</span>
+    </esp-web-install-button>
+    <div class="ver" data-manifest="firmware/haier-smartair2/manifest.json"></div>
+  </div>
+
   <div class="card warn">
     <h2>Let op</h2>
     Sluit USB nooit aan terwijl het printje op de airco zit. Updates gaan daarna via wifi:
@@ -76,7 +142,7 @@
     <h2>Eigen config</h2>
     Liever je eigen naam, API-sleutel of extra's? Neem de adapter over in de ESPHome Builder
     (<em>Take control</em>). Je krijgt dan een kleine YAML die
-    <code>breeze-toshiba.yaml</code> of <code>breeze-daikin.yaml</code> uit
+    <code>breeze-&lt;merk&gt;.yaml</code> uit
     <a href="https://github.com/jasperbom/nerdhome-breeze/tree/main/esphome">de repository</a>
     van GitHub haalt.
   </div>

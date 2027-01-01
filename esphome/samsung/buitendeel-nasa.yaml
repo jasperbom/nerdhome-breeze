@@ -1,0 +1,42 @@
+# Nerdhome Breeze voor Samsung - outdoor unit, NASA protocol (newer models). Include once.
+# Power and energy are those of the whole system, not of one room.
+
+substitutions:
+  buitendeel_adres: "10.00.00"
+
+esphome:
+  devices:
+    - id: unit_buitendeel
+      name: Airco buitendeel
+      relation: via         # a unit behind the Breeze, not a part of it
+
+samsung_ac:
+  devices:
+    - address: ${buitendeel_adres}
+      outdoor_temperature:
+        name: Buitentemperatuur
+        device_id: unit_buitendeel
+      outdoor_instantaneous_power:
+        name: Vermogen
+        device_id: unit_buitendeel
+      outdoor_cumulative_energy:
+        name: Energie
+        device_id: unit_buitendeel
+      outdoor_current:
+        name: Stroom
+        device_id: unit_buitendeel
+        entity_category: diagnostic
+      outdoor_operation_heatcool:
+        name: Bedrijf
+        device_id: unit_buitendeel
+      error_code:
+        name: Foutcode
+        device_id: unit_buitendeel
+      custom_sensor:
+        - name: Compressorfrequentie
+          message: 0x8238
+          device_id: unit_buitendeel
+          unit_of_measurement: Hz
+          accuracy_decimals: 0
+          state_class: measurement
+          entity_category: diagnostic

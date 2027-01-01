@@ -1,0 +1,39 @@
+# Nerdhome Breeze voor Midea - shared ESPHome package (board: multi-c6, port J3)
+# Units with a Midea wifi-dongle port (USB-shaped plug or 4-pin CN3): Midea, Comfee, Carrier,
+# Inventor, Qlima, Electrolux, ... Units with X/Y/E terminals use breeze-midea-xye.yaml.
+#
+# Uses ESPHome's own midea component. UART 9600 8N1.
+
+substitutions:
+  variant: midea
+
+packages:
+  basis: !include gedeeld/multi-basis.yaml
+
+uart:
+  id: airco_uart
+  tx_pin: GPIO19
+  rx_pin: GPIO20
+  baud_rate: 9600
+
+climate:
+  - platform: midea
+    name: None                # entity gets the friendly_name of the device
+    id: airco
+    uart_id: airco_uart
+    autoconf: true            # the unit tells which modes, presets and swing directions it has
+    display_control: UART     # the board has no IR transmitter
+    beeper: false
+    outdoor_temperature:
+      name: Buitentemperatuur
+    power_usage:
+      name: Vermogen
+
+button:
+  - platform: template
+    name: Display omschakelen
+    icon: mdi:lightbulb-outline
+    entity_category: config
+    on_press:
+      - midea_ac.display_toggle:
+          id: airco

@@ -34,5 +34,11 @@ commit `a306be6` (9 juli 2026), onder de GPL-3-licentie (zie `LICENSE`).
   uurtabel (units zonder energiemeter), of een ODU/IDU-bericht met een onverwachte lengte,
   wordt genegeerd in plaats van buiten het bericht te lezen.
 
+## Aanpassing voor ESPHome 2026.11 en nieuwer
+
+- `format_hex_pretty()` bestaat niet meer in ESPHome. De hex-dumps in het log gaan nu via
+  `format_hex_pretty_to()` met een buffer van 128 bytes, zoals ook het origineel doet.
+- Logregels met `climate_*_to_string()` gebruiken `LOG_STR_ARG()`.
+
 Gewijzigde bestanden: `climate.py`, `toshiba_climate.h`, `toshiba_climate.cpp`,
 `toshiba_climate_mode.h`. Alle toevoegingen zijn in de code gemarkeerd met "Nerdhome".

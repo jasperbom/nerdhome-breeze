@@ -1,0 +1,65 @@
+# Nerdhome Breeze Multi - everything that is the same for every brand (board: multi-c6 rev 1.0).
+# Included by breeze-<variant>.yaml; not meant to be used on its own.
+#
+# Board: ESP32-C6-MINI-1U-H4.
+#   J3, 5 V serial: TX GPIO19, RX GPIO20 (same pins as toshiba-c6 and daikin-c6)
+#   J1, RS485:      TX GPIO21, RX GPIO22, DE + /RE GPIO18
+# No secrets in this file (remote packages cannot use !secret).
+
+substitutions:
+  name: breeze-${variant}
+  friendly_name: Nerdhome Breeze
+  project_version: "1.0.0"
+  log_level: INFO
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+  min_version: "2026.11.0"
+  project:
+    name: nerdhome.breeze-${variant}
+    version: ${project_version}
+
+esp32:
+  variant: esp32c6
+  board: esp32-c6-devkitc-1
+  flash_size: 4MB
+  framework:
+    type: esp-idf
+
+# Logs go over the native USB port (bench only); the hardware UARTs are used for the AC.
+logger:
+  hardware_uart: USB_SERIAL_JTAG
+  level: ${log_level}
+  logs:
+    component: ERROR          # sending a frame can take tens of ms; that is not a fault
+
+api:
+
+# In the shared part, so wireless updates keep working after "Take control". A local YAML may
+# add its own "ota: - platform: esphome" with encryption; ESPHome merges the two.
+ota:
+  - platform: esphome
+
+wifi:
+  ap:
+    ssid: ${name}
+
+captive_portal:
+
+sensor:
+  - platform: wifi_signal
+    name: WiFi signaal
+    update_interval: 60s
+    entity_category: diagnostic
+  - platform: uptime
+    name: Uptime
+    entity_category: diagnostic
+
+status_led:
+  pin: GPIO23
+
+button:
+  - platform: restart
+    name: Herstart
+    entity_category: config

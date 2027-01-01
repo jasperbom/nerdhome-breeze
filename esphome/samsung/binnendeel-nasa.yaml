@@ -1,0 +1,64 @@
+# Nerdhome Breeze voor Samsung - one indoor unit, NASA protocol (newer models).
+# Include once per indoor unit. Vars:
+#   id      short unique id, letters/digits/underscore (woonkamer)
+#   naam    name of the unit in Home Assistant (Airco woonkamer)
+#   adres   bus address from the log, "Discovered devices" (20.00.00, 20.00.01, ...)
+# Becomes a device of its own in Home Assistant, below the Breeze.
+# What a model does not support stays Unknown or is ignored by the unit.
+
+esphome:
+  devices:
+    - id: unit_${id}
+      name: ${naam}
+      relation: via         # a unit behind the Breeze, not a part of it
+
+samsung_ac:
+  devices:
+    - address: ${adres}
+      capabilities:
+        vertical_swing: true
+        horizontal_swing: true
+        hvac_action: true
+        presets:
+          sleep: true
+          eco: true
+          fast:
+            name: Boost
+            enabled: true
+          quiet:
+            name: Stil
+            enabled: true
+          windfree: true
+      climate:
+        name: None            # entity gets the name of the unit
+        id: airco_${id}
+        device_id: unit_${id}
+      room_temperature:
+        name: Ruimtetemperatuur
+        device_id: unit_${id}
+      room_humidity:
+        name: Luchtvochtigheid
+        device_id: unit_${id}
+      automatic_cleaning:
+        name: Zelfreiniging
+        device_id: unit_${id}
+      display_light:
+        name: Display
+        device_id: unit_${id}
+      filter_warning:
+        name: Filter reinigen
+        device_id: unit_${id}
+      filter_reset:
+        name: Filter gereinigd
+        device_id: unit_${id}
+        entity_category: config
+      indoor_eva_in_temperature:
+        name: Verdamper in
+        device_id: unit_${id}
+        entity_category: diagnostic
+        disabled_by_default: true
+      indoor_eva_out_temperature:
+        name: Verdamper uit
+        device_id: unit_${id}
+        entity_category: diagnostic
+        disabled_by_default: true

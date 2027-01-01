@@ -12,6 +12,10 @@ import json
 import os
 import shutil
 
+# names that are not simply the capitalised variant
+NAMES = {"mitsubishi": "Mitsubishi Electric", "midea": "Midea (donglepoort)", "midea-xye": "Midea (XYE)",
+         "haier": "Haier (hOn)", "haier-smartair2": "Haier (SmartAir2)"}
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
@@ -42,7 +46,7 @@ def main():
     md5 = hashlib.md5(open(ota, "rb").read()).hexdigest()
 
     manifest = {
-        "name": "Nerdhome Breeze voor %s" % a.variant.capitalize(),
+        "name": "Nerdhome Breeze voor %s" % NAMES.get(a.variant, a.variant.capitalize()),
         "version": a.version,
         "home_assistant_domain": "esphome",
         "new_install_prompt_erase": True,

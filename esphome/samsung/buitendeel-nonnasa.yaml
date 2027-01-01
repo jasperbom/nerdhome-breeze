@@ -1,0 +1,28 @@
+# Nerdhome Breeze voor Samsung - outdoor unit, Non-NASA protocol (older models). Include once.
+# Power and energy are those of the whole system. On some models the component has to estimate
+# them from the mains current; compare with a real meter before relying on them.
+
+substitutions:
+  buitendeel_adres: "c8"
+
+esphome:
+  devices:
+    - id: unit_buitendeel
+      name: Airco buitendeel
+      relation: via         # a unit behind the Breeze, not a part of it
+
+samsung_ac:
+  devices:
+    - address: ${buitendeel_adres}
+      outdoor_temperature:
+        name: Buitentemperatuur
+        device_id: unit_buitendeel
+      outdoor_instantaneous_power:
+        name: Vermogen
+        device_id: unit_buitendeel
+      outdoor_cumulative_energy:
+        name: Energie
+        device_id: unit_buitendeel
+      error_code:
+        name: Foutcode
+        device_id: unit_buitendeel

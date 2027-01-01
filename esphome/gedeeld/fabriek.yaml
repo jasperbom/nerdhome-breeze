@@ -1,0 +1,25 @@
+# Nerdhome Breeze - everything that only the factory firmware has: wifi setup over USB, a unique name
+# per device and the firmware update entity in Home Assistant. Included by breeze-<variant>.factory.yaml.
+
+substitutions:
+  import_bestand: breeze-${variant}
+
+esphome:
+  name_add_mac_suffix: true
+
+dashboard_import:
+  package_import_url: github://jasperbom/nerdhome-breeze/esphome/${import_bestand}.yaml@main
+  import_full_config: false
+
+improv_serial:
+
+ota:
+  - platform: http_request
+
+http_request:
+
+update:
+  - platform: http_request
+    id: firmware_update
+    name: Firmware
+    source: https://jasperbom.github.io/nerdhome-breeze/firmware/${variant}/manifest.json

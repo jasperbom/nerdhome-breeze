@@ -1,0 +1,47 @@
+# Nerdhome Breeze voor Samsung - shared ESPHome package (board: multi-c6, port J1)
+# Samsung airco's met een F1/F2-bus tussen binnen- en buitendeel (RAC, FJM multisplit, CAC, DVM).
+#
+# One Breeze serves the whole system: every indoor unit on the same outdoor unit shares the bus.
+# So this file only holds the board and the bus. The units themselves come from
+#   samsung/binnendeel-nasa.yaml      one indoor unit, newer models (NASA protocol)
+#   samsung/binnendeel-nonnasa.yaml   one indoor unit, older models (Non-NASA protocol)
+#   samsung/buitendeel-nasa.yaml      outdoor unit, newer models
+#   samsung/buitendeel-nonnasa.yaml   outdoor unit, older models
+# and are added once per unit in the local YAML (see samsung-voorbeeld.yaml).
+# breeze-samsung-standaard.yaml is the ready-made combination for one indoor unit.
+#
+# No secrets in this file (remote packages cannot use !secret).
+
+substitutions:
+  variant: samsung
+  bus_baud_rate: "9600"       # some old Non-NASA units use 2400
+
+packages:
+  basis: !include gedeeld/multi-basis.yaml
+
+external_components:
+  # Pinned to the commit this package was compiled with, so a change upstream never reaches
+  # customers' units unseen. Raise it on purpose after a test.
+  - source:
+      type: git
+      url: https://github.com/omerfaruk-aran/esphome_samsung_hvac_bus
+      ref: 524ee2c0936126781d444570bd560f6e6653ae40
+    components: [samsung_ac]
+
+# flow_control_pin sits on the uart, not on samsung_ac: the ESP32 then runs in its own RS485
+# half-duplex mode and releases the bus right after the last stop bit. The component's own
+# flow_control_pin option holds the bus 3 ms longer. Do not set both.
+uart:
+  id: f1f2_bus
+  tx_pin: GPIO21
+  rx_pin: GPIO22
+  flow_control_pin: GPIO18
+  baud_rate: ${bus_baud_rate}
+  parity: EVEN
+
+samsung_ac:
+  uart_id: f1f2_bus
+  devices: []                 # filled by the unit packages; empty still lists the addresses it finds in the log
+  non_nasa_keepalive: true    # Non-NASA only: keeps idle units reporting
+  non_nasa_tx_delay_ms: 30    # Non-NASA only: avoids collisions on the bus
+  # debug_log_messages: true  # enable when reporting issues

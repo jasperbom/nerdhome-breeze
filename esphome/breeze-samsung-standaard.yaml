@@ -1,0 +1,18 @@
+# Nerdhome Breeze voor Samsung - the standard system: one indoor unit and the outdoor unit, NASA
+# protocol, standard addresses 20.00.00 and 10.00.00.
+#
+# This is what the factory firmware runs and what "Take control" in the ESPHome Builder imports,
+# so a Breeze keeps its entities and its wireless updates after you take it over.
+#
+# Multisplit, other addresses or an older (Non-NASA) model? Replace this import in your local YAML
+# by the list in samsung-voorbeeld.yaml.
+
+packages:
+  samsung: !include breeze-samsung.yaml
+  buitendeel: !include samsung/buitendeel-nasa.yaml
+  binnendeel: !include
+    file: samsung/binnendeel-nasa.yaml
+    vars:
+      id: binnendeel
+      naam: Airco
+      adres: "20.00.00"
